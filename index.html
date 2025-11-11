@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examination System - by Mohamed Salah</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --light-color: #f8fafc;
+            --dark-color: #1e293b;
+            --highlight-color: #fef08a;
+            --explanation-bg: #FFF9E6;
+            --correct-bg: #d1fae5;
+            --wrong-border: #ef4444;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --card-hover-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f1f5f9;
+            color: var(--dark-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        header .subtitle {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .heart {
+            color: #ff4d6d;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem 0;
+        }
+
+        .lecture-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .lecture-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .lecture-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--card-hover-shadow);
+        }
+
+        .lecture-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+
+        .lecture-card p {
+            color: #64748b;
+            margin-bottom: 1rem;
+        }
+
+        .lecture-card .question-count {
+            background-color: var(--light-color);
+            color: var(--primary-color);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+
+        .exam-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .exam-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .exam-title {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+        }
+
+        .timer-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .timer {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            padding: 0.5rem 1rem;
+            background-color: var(--light-color);
+            border-radius: 8px;
+        }
+
+        .timer.warning {
+            color: var(--warning-color);
+            background-color: rgba(245, 158, 11, 0.1);
+        }
+
+        .timer.danger {
+            color: var(--danger-color);
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+        .progress-bar {
+            height: 8px;
+            width: 100%;
+            background-color: var(--light-color);
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--primary-color);
+            transition: width 1s linear;
+        }
+
+        .question-container {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            background-color: var(--light-color);
+            transition: all 0.3s ease;
+        }
+
+        .question-container:hover {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .difficulty {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .difficulty.easy {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .difficulty.medium {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .difficulty.hard {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .choice {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .choice:hover {
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+
+        .choice input[type="radio"] {
+            margin-right: 0.75rem;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+        }
+
+        .choice label {
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--dark-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+
+        .results-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .score-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .score {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .score-message {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-question {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            background-color: var(--light-color);
+        }
+
+        .result-question-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .keyword {
+            background-color: var(--highlight-color);
+            padding: 0.1rem 0.3rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .result-choices {
+            margin-bottom: 1rem;
+        }
+
+        .result-choice {
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+        }
+
+        .result-choice.correct {
+            background-color: var(--correct-bg);
+        }
+
+        .result-choice.wrong {
+            border-left: 4px solid var(--wrong-border);
+        }
+
+        .explanation {
+            background-color: var(--explanation-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Cairo', sans-serif;
+            direction: rtl;
+            text-align: right;
+            margin-top: 1rem;
+        }
+
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-top: auto;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .exam-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Examination System - by Mohamed Salah</h1>
+            <div class="subtitle">
+                صلّ على النبي ﷺ <span class="heart">❤️</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Home Page -->
+        <div id="homePage" class="fade-in">
+            <div class="lecture-cards" id="lectureCards">
+                <!-- Lecture cards will be dynamically generated here -->
+            </div>
+        </div>
+
+        <!-- Exam Page -->
+        <div id="examPage" class="hidden">
+            <div class="exam-container">
+                <div class="exam-header">
+                    <h2 class="exam-title" id="examTitle"></h2>
+                    <div class="timer-container">
+                        <i class="fas fa-clock"></i>
+                        <div class="timer" id="timer">00:00</div>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                <div id="questionsContainer">
+                    <!-- Questions will be dynamically generated here -->
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" id="backToHomeBtn">
+                        <i class="fas fa-home"></i> Back to Main Menu
+                    </button>
+                    <button class="btn btn-primary" id="finishExamBtn">
+                        <i class="fas fa-check-circle"></i> Finish Exam
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Page -->
+        <div id="resultsPage" class="hidden">
+            <div class="results-container">
+                <div class="score-header">
+                    <div class="score" id="scoreDisplay"></div>
+                    <div class="score-message" id="scoreMessage"></div>
+                </div>
+                <div id="resultsContainer">
+                    <!-- Results will be dynamically generated here -->
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" id="backToHomeFromResultsBtn">
+                        <i class="fas fa-home"></i> Back to Main Menu
+                    </button>
+                    <button class="btn btn-primary" id="retakeExamBtn">
+                        <i class="fas fa-redo"></i> Retake Exam
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>Developed by Mohamed Salah</p>
+        </div>
+    </footer>
+
+    <script>
+        // Exam data
+        const examData = {
+            'Introduction on Health Assessment': {
+                'questions': [
+                    {
+                        'question': 'Which phase is considered the first step of the nursing process?',
+                        'choices': ['a) Diagnosis', 'b) Planning', 'c) Assessment', 'd) Evaluation'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 التقييم هو الخطوة الأولى في عملية التمريض، حيث يتم جمع المعلومات عن حالة المريض الصحية قبل التشخيص والتخطيط للرعاية.',
+                        'keywords': ['nursing process', 'assessment', 'diagnosis', 'planning', 'evaluation']
+                    },
+                    {
+                        'question': 'The main purpose of health assessment is to:',
+                        'choices': ['a) Prescribe treatment', 'b) Identify patient\'s health status and problems', 'c) Prevent hospital admissions', 'd) Only collect patient\'s demographic data'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الغرض الرئيسي من التقييم الصحي هو تحديد حالة المريض الصحية والمشاكل التي يعاني منها لتخطيط الرعاية المناسبة.',
+                        'keywords': ['health assessment', 'health status', 'problem identification', 'patient care']
+                    },
+                    {
+                        'question': 'Which type of assessment is performed on admission and includes history, lifestyle, and physical examination?',
+                        'choices': ['a) Emergency assessment', 'b) Focused assessment', 'c) Comprehensive assessment', 'd) Follow-up assessment'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 التقييم الشامل يتم عند دخول المريض المستشفى ويشمل التاريخ الطبي الكامل ونمط الحياة والفحص الجسدي الشامل.',
+                        'keywords': ['comprehensive assessment', 'admission', 'history', 'lifestyle', 'physical examination']
+                    },
+                    {
+                        'question': 'A nurse assessing intake and output for a patient is performing which type of assessment?',
+                        'choices': ['a) Comprehensive assessment', 'b) Focused assessment', 'c) Emergency assessment', 'd) Follow-up assessment'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 التقييم المركز يركز على مشكلة أو وظيفة محددة مثل قياس مدخول ومخرجات السوائل للمريض.',
+                        'keywords': ['focused assessment', 'intake and output', 'specific problem', 'monitoring']
+                    },
+                    {
+                        'question': 'Rapid assessment done in life-threatening conditions, such as massive bleeding, is called:',
+                        'choices': ['a) Comprehensive assessment', 'b) Follow-up assessment', 'c) Emergency assessment', 'd) Initial assessment'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 التقييم الطارئ يتم بسرعة في الحالات التي تهدد الحياة مثل النزيف الشديد لتحديد الأولويات العلاجية.',
+                        'keywords': ['emergency assessment', 'life-threatening', 'rapid assessment', 'priority']
+                    },
+                    {
+                        'question': 'Which of the following is an example of subjective data?',
+                        'choices': ['a) Blood pressure 140/90 mmHg', 'b) Edema in legs', 'c) Patient reports feeling dizzy', 'd) Laboratory report of high blood sugar'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 البيانات الذاتية هي ما يبلغه المريض من أعراض ومشاعر مثل الشعور بالدوار، ولا يمكن ملاحظتها مباشرة.',
+                        'keywords': ['subjective data', 'patient report', 'symptoms', 'dizziness']
+                    },
+                    {
+                        'question': 'Information obtained from the patient\'s family or medical records is considered:',
+                        'choices': ['a) Primary source', 'b) Objective data', 'c) Secondary source', 'd) Subjective data'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 المصدر الثانوي هو المعلومات التي يتم الحصول عليها من مصادر غير المريض مباشرة مثل الأسرة أو السجلات الطبية.',
+                        'keywords': ['secondary source', 'family', 'medical records', 'information sources']
+                    },
+                    {
+                        'question': 'Which phase of the health interview focuses on data collection?',
+                        'choices': ['a) Introductory phase', 'b) Working phase', 'c) Termination phase', 'd) Planning phase'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 مرحلة العمل هي المرحلة الرئيسية في المقابلة الصحية التي تركز على جمع البيانات حول حالة المريض.',
+                        'keywords': ['working phase', 'data collection', 'health interview', 'information gathering']
+                    },
+                    {
+                        'question': 'Which communication skill involves giving the patient time to think and answer without rushing?',
+                        'choices': ['a) Listening', 'b) Silence', 'c) Closed-ended questioning', 'd) Leading questions'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الصمت هو مهارة تواصل تسمح للمريض بالتفكير والإجابة دون استعجال، مما يشجعه على مشاركة المزيد من المعلومات.',
+                        'keywords': ['silence', 'communication skill', 'patient response', 'thinking time']
+                    },
+                    {
+                        'question': 'The question "Tell me about your pain symptoms" is an example of:',
+                        'choices': ['a) Closed-ended question', 'b) Leading question', 'c) Open-ended question', 'd) Misleading question'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الأسئلة المفتوحة تشجع المريض على تقديم معلومات مفصلة وتعبيرات حرة عن الأعراض.',
+                        'keywords': ['open-ended question', 'pain symptoms', 'communication', 'information gathering']
+                    },
+                    {
+                        'question': 'The nurse asks, "You do not smoke cigarettes, do you?" This is an example of:',
+                        'choices': ['a) Open-ended question', 'b) Leading or misleading question', 'c) Silence technique', 'd) Rapport-building question'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الأسئلة الاستدراجية توجه المريض نحو إجابة محددة وقد تؤثر على دقة المعلومات التي يقدمها.',
+                        'keywords': ['leading question', 'misleading question', 'communication technique', 'biased response']
+                    },
+                    {
+                        'question': 'The chronological record of symptoms from onset until present is called:',
+                        'choices': ['a) Chief complaint', 'b) History of present illness', 'c) Past medical history', 'd) Review of systems'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تاريخ المرض الحالي هو سجل زمني للأعراض من بدايتها حتى الوقت الحالي، وهو جزء أساسي من التقييم الصحي.',
+                        'keywords': ['history of present illness', 'symptoms', 'chronological record', 'onset']
+                    },
+                    {
+                        'question': 'Which part of health history includes allergies, medications, smoking, diet, and immunization?',
+                        'choices': ['a) Demographic data', 'b) Psychosocial history', 'c) Current health status', 'd) Past health history'],
+                        'correct_answer': 'd',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 التاريخ الصحي السابق يشمل الحساسية والأدوية والتدخين والنظام الغذائي والتطعيمات وغيرها من المعلومات الصحية السابقة.',
+                        'keywords': ['past health history', 'allergies', 'medications', 'immunization', 'smoking']
+                    },
+                    {
+                        'question': 'Which component of a chief complaint description refers to what makes symptoms better or worse?',
+                        'choices': ['a) Onset', 'b) Pattern', 'c) Severity', 'd) Duration'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 نمط الأعراض يشمل العوامل التي تحسن أو تزيد من حدة الأعراض، مما يساعد في تحديد المشكلة الصحية بدقة.',
+                        'keywords': ['pattern', 'symptom description', 'aggravating factors', 'relieving factors']
+                    },
+                    {
+                        'question': 'Which statement is true about objective data?',
+                        'choices': ['a) Includes feelings and perceptions', 'b) Cannot be observed by others', 'c) Obtained through physical examination or lab results', 'd) Only gathered from patient\'s verbal responses'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 البيانات الموضوعية هي التي يمكن ملاحظتها وقياسها من قبل الفاحص من خلال الفحص الجسدي أو نتائج المختبر.',
+                        'keywords': ['objective data', 'physical examination', 'lab results', 'observable signs']
+                    }
+                ]
+            },
+            'Physical Examination': {
+                'questions': [
+                    {
+                        'question': 'Physical examination is best defined as:',
+                        'choices': ['A. Collecting subjective data about health status', 'B. A systematic collection of objective data about health status using the examiner\'s senses', 'C. Observation of behavior only', 'D. Assessment using laboratory tests only'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الفحص الجسدي هو جمع منهجي للبيانات الموضوعية عن الحالة الصحية باستخدام حواس الفاحص (النظر، اللمس، السمع، الشم).',
+                        'keywords': ['physical examination', 'objective data', 'systematic collection', 'examiner\'s senses']
+                    },
+                    {
+                        'question': 'Which of the following is not a sense used during physical examination?',
+                        'choices': ['A. Visual', 'B. Tactile', 'C. Gustatory', 'D. Auditory'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 حاسة التذوق لا تستخدم في الفحص الجسدي السريري، بينما تستخدم حواس النظر واللمس والسمع والشم.',
+                        'keywords': ['physical examination', 'senses', 'gustatory', 'visual', 'tactile', 'auditory']
+                    },
+                    {
+                        'question': 'During environmental preparation for physical examination, the room should be:',
+                        'choices': ['A. Bright, cold, and noisy', 'B. Quiet, warm, and well-lit', 'C. Dim and cool', 'D. Warm and dark'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 يجب أن تكون غرفة الفحص هادئة ودافئة ومضاءة جيداً لضمان راحة المريض وتمكين الفاحص من رؤية التفاصيل بوضوح.',
+                        'keywords': ['environment preparation', 'examination room', 'quiet', 'warm', 'well-lit']
+                    },
+                    {
+                        'question': 'Inspection involves:',
+                        'choices': ['A. Touching the patient to assess temperature', 'B. Listening to body sounds', 'C. Systematic visual observation of body structures', 'D. Smelling body odors'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الفحص البصري هو الملاحظة المنهجية للبنى الجسدية باستخدام حاسة النظر، وهو أول تقنية في الفحص الجسدي.',
+                        'keywords': ['inspection', 'visual observation', 'body structures', 'systematic examination']
+                    },
+                    {
+                        'question': 'Which of the following is a guideline for effective inspection?',
+                        'choices': ['A. Use dim light for patient comfort', 'B. Always compare bilateral structures', 'C. Keep the patient fully covered', 'D. Observe only abnormal areas'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 من المهم دائماً مقارنة الهياكل الثنائية (مثل الذراعين والساقين) للكشف عن أي اختلافات قد تشير إلى مشكلة صحية.',
+                        'keywords': ['inspection', 'bilateral comparison', 'examination technique', 'symmetry']
+                    },
+                    {
+                        'question': 'Palpation is used to assess all the following except:',
+                        'choices': ['A. Texture', 'B. Temperature', 'C. Color', 'D. Consistency'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 اللون يتم تقييمه من خلال الفحص البصري وليس اللمس، بينما يمكن تقييم الملمس ودرجة الحرارة والتماسك من خلال الجس.',
+                        'keywords': ['palpation', 'texture', 'temperature', 'consistency', 'color']
+                    },
+                    {
+                        'question': 'The dorsal surface (back) of the hand is used during palpation to assess:',
+                        'choices': ['A. Texture', 'B. Temperature', 'C. Vibration', 'D. Moisture'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 ظهر اليد أكثر حساسية لدرجات الحرارة، لذلك يستخدم لتقييم حرارة الجلد أثناء الجس.',
+                        'keywords': ['palpation', 'dorsal surface', 'temperature assessment', 'hand technique']
+                    },
+                    {
+                        'question': 'Light palpation is mainly used to:',
+                        'choices': ['A. Assess deep abdominal organs', 'B. Feel for pulses, skin texture, and tenderness', 'C. Detect fluid in deep cavities', 'D. Palpate the uterus and breast'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الجس الخفيف يستخدم بشكل أساسي للشعور بالنبضات وملمس الجلد والألم السطحي، بينما يستخدم الجس العميق لتقييم الأعضاء العميقة.',
+                        'keywords': ['light palpation', 'pulses', 'skin texture', 'tenderness', 'superficial assessment']
+                    },
+                    {
+                        'question': 'Deep palpation involves depressing the skin surface by:',
+                        'choices': ['A. 1 cm', 'B. 1–2 cm', 'C. 2.5–5 cm', 'D. More than 6 cm'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 الجس العميق يتطلب ضغط سطح الجلد بمقدار 2.5-5 سم لتقييم الأعضاء العميقة والكتل وأي آلام عميقة.',
+                        'keywords': ['deep palpation', 'depression depth', 'abdominal assessment', 'organ evaluation']
+                    },
+                    {
+                        'question': 'Bimanual palpation means:',
+                        'choices': ['A. Using one finger to tap the surface', 'B. Using two hands on each side of the body part', 'C. Using the stethoscope and hand together', 'D. Using fingertips for deep palpation'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الجس الثنائي يعني استخدام اليدين معاً، واحدة لتحديد العضو والأخرى للجس، مما يسمح بتقييم أفضل للمناطق العميقة.',
+                        'keywords': ['bimanual palpation', 'two-handed technique', 'deep assessment', 'organ palpation']
+                    },
+                    {
+                        'question': 'Percussion is performed by:',
+                        'choices': ['A. Listening with a stethoscope', 'B. Tapping the skin with short, sharp strokes to assess underlying structures', 'C. Feeling vibrations with fingertips', 'D. Observing color changes'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 القرع يتم عن طريق النقر على الجلد بضربات قصيرة وحادة لتقييم الهياكل التحتية من خلال الأصوات الناتجة.',
+                        'keywords': ['percussion', 'tapping', 'underlying structures', 'sound production']
+                    },
+                    {
+                        'question': 'The percussion sound "Tympany" is heard over:',
+                        'choices': ['A. Liver', 'B. Bone', 'C. Stomach or bowel', 'D. Lung with fluid'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 صوت الطبل (Tympany) هو صوت طبولي مرتفع يُسمع عادة فوق المعدة أو الأمعاء التي تحتوي على غازات.',
+                        'keywords': ['tympany', 'percussion sound', 'stomach', 'bowel', 'gas']
+                    },
+                    {
+                        'question': 'Resonance is normally heard over:',
+                        'choices': ['A. Bone', 'B. Liver', 'C. Normal lung', 'D. Muscle'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الرنين هو صوت رنان منخفض يُسمع عادة فوق الرئة الطبيعية الممتلئة بالهواء.',
+                        'keywords': ['resonance', 'percussion sound', 'normal lung', 'air-filled tissue']
+                    },
+                    {
+                        'question': 'The bell of the stethoscope is used to listen to:',
+                        'choices': ['A. High-pitched sounds', 'B. Low-pitched sounds such as murmurs and bruits', 'C. Breath sounds only', 'D. Bowel sounds'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 جرس السماعة الطبية يستخدم للاستماع إلى الأصوات منخفضة التردد مثل اللغط والخراخر والأصوات الوعائية.',
+                        'keywords': ['stethoscope bell', 'low-pitched sounds', 'murmurs', 'bruits', 'auscultation']
+                    },
+                    {
+                        'question': 'A strong ammonia odor in urine during assessment may indicate:',
+                        'choices': ['A. Liver disease', 'B. Urinary tract infection', 'C. Diabetes mellitus', 'D. Poor dental hygiene'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 رائحة الأمونيا القوية في البول قد تشير إلى وجود عدوى في المسالك البولية أو تجزئة البكتيرية لليوريا.',
+                        'keywords': ['ammonia odor', 'urine assessment', 'urinary tract infection', 'bacterial decomposition']
+                    }
+                ]
+            },
+            'Assessment of the Skin, Hair, and Nails': {
+                'questions': [
+                    {
+                        'question': 'The skin is considered the body\'s first line of defense because:',
+                        'choices': ['A. It produces hormones', 'B. It acts as a barrier against environmental hazards', 'C. It stores fat for energy', 'D. It helps in blood production'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الجلد يعمل كحاجز ميكانيكي ضد المخاطر البيئية مثل الكائنات الدقيقة والمواد الكيميائية والإشعاع.',
+                        'keywords': ['skin defense', 'barrier function', 'environmental hazards', 'protection']
+                    },
+                    {
+                        'question': 'Which layer of the skin contains keratinocytes and melanocytes?',
+                        'choices': ['A. Dermis', 'B. Subcutaneous layer', 'C. Epidermis', 'D. Hypodermis'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 البشرة (Epidermis) هي الطبقة الخارجية من الجلد وتحتوي على الخلايا الكيراتينية التي تشكل الحاجز والخلايا الصبغية التي تنتج الميلانين.',
+                        'keywords': ['epidermis', 'keratinocytes', 'melanocytes', 'skin layers']
+                    },
+                    {
+                        'question': 'Melanin is produced by which type of cell?',
+                        'choices': ['A. Keratinocyte', 'B. Fibroblast', 'C. Melanocyte', 'D. Langerhans cell'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الخلايا الصبغية (Melanocytes) هي الخلايا المسؤولة عن إنتاج الميلانين الذي يمنح الجلد لونه ويحميه من أشعة الشمس.',
+                        'keywords': ['melanin', 'melanocytes', 'pigment', 'skin color']
+                    },
+                    {
+                        'question': 'The sebaceous glands secrete:',
+                        'choices': ['A. Sweat', 'B. Sebum', 'C. Melanin', 'D. Collagen'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الغدد الدهنية تفرز الزهم (Sebum)، وهو مادة دهنية تساعد على ترطيب الجلد والشعر وحمايتهما.',
+                        'keywords': ['sebaceous glands', 'sebum', 'skin lubrication', 'secretion']
+                    },
+                    {
+                        'question': 'The layer that provides insulation, energy storage, and cushioning is the:',
+                        'choices': ['A. Epidermis', 'B. Dermis', 'C. Subcutaneous layer', 'D. Papillary layer'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الطبقة تحت الجلدية (Subcutaneous layer) تحتوي على دهون توفر العزل الحراري وتخزين الطاقة والحماية للعضلات والعظام.',
+                        'keywords': ['subcutaneous layer', 'insulation', 'energy storage', 'cushioning', 'fat']
+                    },
+                    {
+                        'question': 'Which of the following is a function of the skin?',
+                        'choices': ['A. Absorbing oxygen', 'B. Producing insulin', 'C. Protection against bacterial invasion', 'D. Increasing body temperature only'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الجلد يحمي الجسم من غزو البكتيريا والمواد الضارة من خلال الحاجز الميكانيكي والحموضة الطفيفة والإنزيمات المضادة للبكتيريا.',
+                        'keywords': ['skin function', 'bacterial protection', 'defense mechanism', 'barrier']
+                    },
+                    {
+                        'question': 'Which vitamin is synthesized in the skin upon exposure to sunlight?',
+                        'choices': ['A. Vitamin A', 'B. Vitamin D', 'C. Vitamin E', 'D. Vitamin K'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 فيتامين د يتم تصنيعه في الجلد عند التعرض لأشعة الشمس، وهو مهم لصحة العظام والمناعة.',
+                        'keywords': ['vitamin D synthesis', 'sunlight exposure', 'skin function', 'bone health']
+                    },
+                    {
+                        'question': 'During health history assessment, which question helps identify risk for skin cancer?',
+                        'choices': ['A. Do you wear sunscreen when outside?', 'B. How often do you wash your hair?', 'C. Do you eat fatty foods?', 'D. Have you ever had a bone fracture?'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 استخدام واقي الشمس عند الخارج يساعد على حماية الجلد من الأشعة فوق البنفسجية التي تزيد من خطر الإصابة بسرطان الجلد.',
+                        'keywords': ['skin cancer risk', 'sunscreen', 'UV protection', 'health history']
+                    },
+                    {
+                        'question': 'A non-healing lesion on the skin may indicate:',
+                        'choices': ['A. Good circulation', 'B. Skin infection or malignancy', 'C. Vitamin deficiency only', 'D. No health concern'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الآفة الجلدية التي لا تلتئم قد تشير إلى وجود عدوى أو ورم خبيث، وتتطلب تقييماً طبياً دقيقاً.',
+                        'keywords': ['non-healing lesion', 'skin infection', 'malignancy', 'wound healing']
+                    },
+                    {
+                        'question': 'Cyanosis indicates:',
+                        'choices': ['A. Increased oxygen in the blood', 'B. Decreased oxygenation of tissues', 'C. High bilirubin levels', 'D. Excess melanin production'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الزرقة (Cyanosis) هي تغير لون الجلد والأغشية المخاطية إلى اللون الأزرق بسبب نقص الأكسجين في الدم.',
+                        'keywords': ['cyanosis', 'oxygenation', 'tissue hypoxia', 'blood oxygen levels']
+                    },
+                    {
+                        'question': 'Jaundice is caused by:',
+                        'choices': ['A. Increased bilirubin in the blood', 'B. Lack of oxygen', 'C. Iron deficiency', 'D. Dehydration'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 اليرقان (Jaundice) هو اصفرار الجلد والأغشية المخاطية بسبب زيادة مستويات البيليروبين في الدم.',
+                        'keywords': ['jaundice', 'bilirubin', 'liver function', 'skin discoloration']
+                    },
+                    {
+                        'question': 'A fissure in the skin is described as:',
+                        'choices': ['A. A raised red lesion', 'B. A linear crack in the skin', 'C. Loss of the epidermis', 'D. A fluid-filled blister'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الشق (Fissure) هو شرخ خطي في الجلد، وعادة ما يكون عميقاً ويؤدي إلى الأدمة.',
+                        'keywords': ['fissure', 'skin lesion', 'linear crack', 'dermis']
+                    },
+                    {
+                        'question': 'An erosion represents:',
+                        'choices': ['A. Deep loss of dermis', 'B. Moist area after vesicle rupture', 'C. Thickened epidermis', 'D. Crusted skin'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 التآكل (Erosion) هو فقدان جزئي لسطح البشرة، ويظهر كمنطقة رطبة بعد انفجار البثور.',
+                        'keywords': ['erosion', 'skin lesion', 'epidermis loss', 'vesicle rupture']
+                    },
+                    {
+                        'question': 'A crust on the skin is:',
+                        'choices': ['A. Dried residue of serum, pus, or blood', 'B. Excess keratin build-up', 'C. Scar tissue', 'D. Swelling due to edema'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 القشرة (Crust) هي بقايا جافة من المصل أو القيح أو الدم التي تتشكل على سطح الجلد.',
+                        'keywords': ['crust', 'skin lesion', 'dried residue', 'serum', 'pus', 'blood']
+                    },
+                    {
+                        'question': 'When inspecting lesions, size should be measured:',
+                        'choices': ['A. In inches', 'B. Using approximate estimation', 'C. In centimeters with a ruler', 'D. By visual observation only'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 يجب قياس حجم الآفات الجلدية بالسنتيمتر باستخدام مسطرة لضمان الدقة وتتبع التغيرات بمرور الوقت.',
+                        'keywords': ['lesion measurement', 'centimeters', 'ruler', 'documentation']
+                    },
+                    {
+                        'question': 'Poor skin turgor (returns slowly after being pinched) indicates:',
+                        'choices': ['A. Dehydration', 'B. Hyperthyroidism', 'C. Fever', 'D. Healthy hydration'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 مرونة الجلد السيئة (العودة ببطء بعد القرص) تشير إلى الجفاف، حيث يفقد الجلد مرونته بسبب نقص السوائل.',
+                        'keywords': ['skin turgor', 'dehydration', 'fluid balance', 'skin elasticity']
+                    },
+                    {
+                        'question': 'Localized edema is most likely caused by:',
+                        'choices': ['A. Heart failure', 'B. Peripheral vascular disorders or trauma', 'C. Liver disease', 'D. Dehydration'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الوذمة الموضعية عادة ما تكون ناتجة عن اضطرابات وعائية محيطية أو إصابة في المنطقة المصابة.',
+                        'keywords': ['localized edema', 'peripheral vascular', 'trauma', 'fluid accumulation']
+                    },
+                    {
+                        'question': 'Hair loss (alopecia) may occur due to:',
+                        'choices': ['A. Chemo or radiotherapy', 'B. Increased melanin', 'C. Vitamin D exposure', 'D. Overhydration'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 العلاج الكيميائي أو الإشعاعي يمكن أن يسبب تساقط الشعر (الثعلبة) بسبب تأثيره على الخلايا سريعة الانقسام.',
+                        'keywords': ['alopecia', 'hair loss', 'chemotherapy', 'radiotherapy']
+                    },
+                    {
+                        'question': 'Clubbing of the nails is commonly associated with:',
+                        'choices': ['A. Iron deficiency anemia', 'B. Respiratory or cardiovascular diseases', 'C. Diabetes mellitus', 'D. Dehydration'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تضخم أطراف الأصابع (Clubbing) يرتبط عادة بأمراض الجهاز التنفسي أو القلب والأوعية الدموية المزمنة.',
+                        'keywords': ['nail clubbing', 'respiratory diseases', 'cardiovascular diseases', 'chronic hypoxia']
+                    },
+                    {
+                        'question': 'Normal capillary refill time in the nails is:',
+                        'choices': ['A. More than 3 seconds', 'B. Less than 2 seconds', 'C. Between 5–10 seconds', 'D. Exactly 4 seconds'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 وقت امتلاء الشعيرات الدموية الطبيعي في الأظافر هو أقل من ثانيتين، ويستخدم لتقييم الدورة الدموية الطرفية.',
+                        'keywords': ['capillary refill', 'nail assessment', 'peripheral circulation', 'normal time']
+                    }
+                ]
+            },
+            'Assessment of Head and Neck': {
+                'questions': [
+                    {
+                        'question': 'HEENT examination is usually performed:',
+                        'choices': ['A) Before vital signs', 'B) After recording vital signs', 'C) Only when a patient complains of symptoms', 'D) Only in emergency situations'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 فحص الرأس والعينين والأذنين والأنف والحنجرة (HEENT) يتم عادة بعد تسجيل العلامات الحيوية كجزء من الفحص الجسدي الشامل.',
+                        'keywords': ['HEENT examination', 'vital signs', 'physical assessment', 'examination sequence']
+                    },
+                    {
+                        'question': 'Correct sequence of physical assessment:',
+                        'choices': ['A) Inspection → Percussion → Palpation → Auscultation', 'B) Palpation → Inspection → Percussion → Auscultation', 'C) Inspection → Palpation → Percussion → Auscultation', 'D) Auscultation → Inspection → Palpation → Percussion'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 التسلسل الصحيح للتقييم الجسدي هو: الفحص البصري، ثم الجس، ثم القرع، وأخيراً الاستماع، مع استثناء البطن حيث يتم الاستماع قبل الجس والقرع.',
+                        'keywords': ['assessment sequence', 'inspection', 'palpation', 'percussion', 'auscultation']
+                    },
+                    {
+                        'question': 'Instrument used for examining the internal ear:',
+                        'choices': ['A) Ophthalmoscope', 'B) Otoscope', 'C) Stethoscope', 'D) Laryngoscope'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 منظار الأذن (Otoscope) هو الأداة المستخدمة لفحص الأذن الداخلية وقناة الأذن وطبلة الأذن.',
+                        'keywords': ['otoscope', 'ear examination', 'internal ear', 'medical instrument']
+                    },
+                    {
+                        'question': 'Enlargement of skull bones occurs in:',
+                        'choices': ['A) Hypothyroidism', 'B) Acromegaly', 'C) Hyperthyroidism', 'D) Stroke'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 ضخامة الأطراف (Acromegaly) تسبب تضخم العظام بما في ذلك عظام الجمجمة بسبب زيادة هرمون النمو في البالغين.',
+                        'keywords': ['acromegaly', 'skull enlargement', 'growth hormone', 'bone changes']
+                    },
+                    {
+                        'question': 'Facial asymmetry may indicate:',
+                        'choices': ['A) Sinus infection', 'B) Bell\'s palsy or stroke', 'C) Thyroid disorder', 'D) Dehydration'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 عدم تماثل الوجه قد يشير إلى شلل بيل أو الجلطة الدماغية، حيث يؤثر على الأعصاب التي تتحكم في عضلات الوجه.',
+                        'keywords': ['facial asymmetry', 'Bell\'s palsy', 'stroke', 'facial nerve']
+                    },
+                    {
+                        'question': 'Normal thyroid finding:',
+                        'choices': ['A) Easily palpable lobes', 'B) Large and nodular gland', 'C) Thyroid not palpable or only isthmus felt', 'D) Tender gland'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 في الحالة الطبيعية، الغدة الدرقية غير محسوسة أو يمكن فقط الشعور بالبرزخ (الجزء الذي يربط بين فصي الغدة).',
+                        'keywords': ['thyroid assessment', 'normal thyroid', 'palpation', 'isthmus']
+                    },
+                    {
+                        'question': 'Bruit heard over the thyroid gland suggests:',
+                        'choices': ['A) Normal blood flow', 'B) Hyperthyroidism or thyroid enlargement', 'C) Dehydration', 'D) Infection'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 سماع خرخرة (Bruit) فوق الغدة الدرقية يشير إلى زيادة تدفق الدم، مما يحدث في فرط نشاط الغدة الدرقية أو تضخمها.',
+                        'keywords': ['thyroid bruit', 'hyperthyroidism', 'blood flow', 'auscultation']
+                    },
+                    {
+                        'question': 'Normal trachea position:',
+                        'choices': ['A) Deviated to right', 'B) Deviated to left', 'C) Central at suprasternal notch', 'D) Deeply sunken'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 في الحالة الطبيعية، تكون القصبة الهوائية في المنتصف عند الترقوة العلوية (ال notch فوق الترقوة).',
+                        'keywords': ['trachea position', 'central position', 'suprasternal notch', 'airway assessment']
+                    },
+                    {
+                        'question': 'Palpation of lymph nodes is done using:',
+                        'choices': ['A) Fingertips', 'B) Palms', 'C) Back of hand', 'D) Pads of fingers'],
+                        'correct_answer': 'D',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 يتم جس العقد اللمفاوية باستخدام وسائد الأصابع لتحديد الحجم والقوام والتنقل والألم.',
+                        'keywords': ['lymph node palpation', 'finger pads', 'assessment technique', 'lymphatic system']
+                    },
+                    {
+                        'question': 'Enlarged non-tender fixed lymph nodes may indicate:',
+                        'choices': ['A) Infection', 'B) Allergy', 'C) Malignancy', 'D) Normal finding'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 العقد اللمفاوية المتضخمة غير المؤلمة وثابتة المكان قد تشير إلى وجود ورم خبيث، بينما تكون العقد اللمفاوية المؤلمة المتنقلة عادة نتيجة للعدوى.',
+                        'keywords': ['lymph nodes', 'malignancy', 'fixed nodes', 'cancer assessment']
+                    },
+                    {
+                        'question': 'Normal pupil response described as:',
+                        'choices': ['A) PERRLA', 'B) PERA', 'C) PERR', 'D) PELA'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 PERRLA تعني "بؤر متساوية، مستديرة، تتفاعل مع الضوء والتكيف"، وهي الوصف الطبيعي لاستجابة بؤر العين.',
+                        'keywords': ['pupil response', 'PERRLA', 'eye assessment', 'pupillary reflex']
+                    },
+                    {
+                        'question': 'Exophthalmos is commonly seen in:',
+                        'choices': ['A) Diabetes mellitus', 'B) Hyperthyroidism', 'C) Dehydration', 'D) Stroke'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 جحوظ العين (Exophthalmos) يرتبط عادة بفرط نشاط الغدة الدرقية (مرض جريفز)، حيث يسبب تورم الأنسجة خلف العين.',
+                        'keywords': ['exophthalmos', 'hyperthyroidism', 'Graves disease', 'eye protrusion']
+                    },
+                    {
+                        'question': 'Snellen chart tests:',
+                        'choices': ['A) Near vision', 'B) Distance visual acuity', 'C) Color vision', 'D) Peripheral vision'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 مخطط سنيلين (Snellen chart) يستخدم لاختبار حدة البصر عن بعد، حيث يقرأ المريض أحرفاً بأحجام مختلفة من مسافة محددة.',
+                        'keywords': ['Snellen chart', 'visual acuity', 'distance vision', 'eye examination']
+                    },
+                    {
+                        'question': 'Whisper test evaluates:',
+                        'choices': ['A) Low-frequency hearing', 'B) High-frequency hearing', 'C) Balance', 'D) Middle ear pressure'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 اختبار الهمس يقيّم السمع عالي التردد، حيث يتم الهمس بكلمات من مسافة قريبة ويطلب من المريض تكرارها.',
+                        'keywords': ['whisper test', 'high-frequency hearing', 'hearing assessment', 'auditory evaluation']
+                    },
+                    {
+                        'question': 'Watery/bloody ear discharge may indicate:',
+                        'choices': ['A) Otitis externa', 'B) CSF leak', 'C) Cerumen infection', 'D) Allergies'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 الإفرازات المائية أو الدموية من الأذن قد تشير إلى تسرب السائل الدماغي الشوكي (CSF)، خاصة بعد إصابة في الرأس.',
+                        'keywords': ['ear discharge', 'CSF leak', 'cerebrospinal fluid', 'head injury']
+                    },
+                    {
+                        'question': 'Frontal sinus location:',
+                        'choices': ['A) Behind ears', 'B) Above eyebrows', 'C) Under tongue', 'D) Under jaw'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الجيوب الجبهية تقع فوق الحاجبين في عظام الجبهة، وهي جزء من الجيوب الأنفية.',
+                        'keywords': ['frontal sinus', 'sinus location', 'facial anatomy', 'paranasal sinuses']
+                    },
+                    {
+                        'question': 'Difficulty swallowing (dysphagia) may indicate:',
+                        'choices': ['A) Ear infection', 'B) Esophageal disorders', 'C) Kidney issues', 'D) Skin infection'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 صعوبة البلع (عسر البلع) قد تشير إلى وجود اضطرابات في المريء أو الحنجرة أو الأعصاب التي تتحكم في البلع.',
+                        'keywords': ['dysphagia', 'swallowing difficulty', 'esophageal disorders', 'deglutition']
+                    },
+                    {
+                        'question': 'Cyanotic lips indicate:',
+                        'choices': ['A) Dehydration', 'B) Hypoxia', 'C) Vitamin C deficiency', 'D) Hyperthyroidism'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الشفاه الزرقاء (Cyanotic lips) تشير إلى نقص الأكسجين في الدم، وهي علامة لمشاكل في التنفس أو الدورة الدموية.',
+                        'keywords': ['cyanotic lips', 'hypoxia', 'oxygen deficiency', 'respiratory distress']
+                    },
+                    {
+                        'question': 'Gingivitis is characterized by:',
+                        'choices': ['A) White patches', 'B) Red swollen gums that bleed easily', 'C) Dark brown teeth', 'D) Excess salivation'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 التهاب اللثة (Gingivitis) يتميز باللثة الحمراء المتورمة التي تنزف بسهولة، وهو ناتج عن تراكم البلاكتيريا.',
+                        'keywords': ['gingivitis', 'gum inflammation', 'oral health', 'bleeding gums']
+                    },
+                    {
+                        'question': 'Tonsils rated +3 indicate:',
+                        'choices': ['A) Normal tonsils', 'B) Mild enlargement', 'C) Moderate to severe enlargement', 'D) No tonsils present'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تقييم اللوزتين +3 يشير إلى تضخم متوسط إلى شديد، حيث تشغل اللوزتان أكثر من 50% من المسافة بين الأمامي والخلفي.',
+                        'keywords': ['tonsil grading', 'tonsil enlargement', '+3 rating', 'oropharyngeal assessment']
+                    }
+                ]
+            },
+            'Head and Neck Assessment Practical': {
+                'questions': [
+                    {
+                        'question': 'The first step before beginning a head and neck assessment is to:',
+                        'choices': ['A. Wash hands', 'B. Identify the patient', 'C. Verify physician prescription', 'D. Prepare equipment'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 التحقق من وصفة الطبيب هو الخطوة الأولى قبل بدء أي تقييم، لضمان أن الإجراء مطلوب ومناسب لحالة المريض.',
+                        'keywords': ['assessment preparation', 'physician prescription', 'patient safety', 'documentation']
+                    },
+                    {
+                        'question': 'Why should a well-lit environment be prepared before examination?',
+                        'choices': ['A. To help the patient relax', 'B. To visualize skin, symmetry, and lesions clearly', 'C. To keep the patient warm', 'D. To reduce infection risk'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الإضاءة الجيدة ضرورية لرؤية الجلد والتماثل والآفات بوضوح، مما يساعد في التقييم الدقيق.',
+                        'keywords': ['well-lit environment', 'visualization', 'skin assessment', 'symmetry evaluation']
+                    },
+                    {
+                        'question': 'Which step ensures patient safety and comfort before starting the assessment?',
+                        'choices': ['A. Wear clean gloves', 'B. Ask the patient to empty bladder and bowel', 'C. Test cranial nerves', 'D. Position Snellen chart'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 طلب المريض إفراغ المثانة والأمعاء يضمن راحته ويتجنب الانقطاع المفاجئ أثناء الفحص.',
+                        'keywords': ['patient comfort', 'safety measures', 'bladder emptying', 'bowel emptying']
+                    },
+                    {
+                        'question': 'The nurse inspects the face and head for:',
+                        'choices': ['A. Reflexes and orientation', 'B. Color, symmetry, lesions, and facial hair distribution', 'C. Memory and speech', 'D. Blood pressure changes'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 فحص الوجه والرأس يركز على اللون والتماثل والآفات وتوزيع شعر الوجه، وهي علامات مهمة لتقييم الحالة الصحية.',
+                        'keywords': ['face inspection', 'head assessment', 'symmetry', 'lesions', 'facial hair']
+                    },
+                    {
+                        'question': 'Pupillary reaction to light is tested by:',
+                        'choices': ['A. Using a tuning fork', 'B. Asking patient to read Snellen chart', 'C. Darkening room and shining penlight into each pupil', 'D. Asking patient to say "ahh"'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 يتم اختبار استجابة البؤر للضوء عن طريق تظليل الغرفة ثم توجيه ضوء القلم إلى كل بؤرة وملاحظة تقلصها.',
+                        'keywords': ['pupillary reaction', 'light reflex', 'penlight', 'pupil assessment']
+                    },
+                    {
+                        'question': 'Accommodation and convergence are assessed by asking the patient to:',
+                        'choices': ['A. Follow finger side to side', 'B. Look at a distant object and then a near one as it moves toward the nose', 'C. Blink rapidly', 'D. Close one eye and read letters'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 يتم تقييم التكيف والتقارب بطلب من المريض النظر إلى جسم بعيد ثم قريب أثناء تحركه نحو الأنف، مع ملاحظة تقارب العينين وتغير حجم البؤر.',
+                        'keywords': ['accommodation', 'convergence', 'near vision', 'eye movement']
+                    },
+                    {
+                        'question': 'When performing an otoscopic exam on an adult, the nurse should:',
+                        'choices': ['A. Pull auricle down and back', 'B. Pull auricle up and back', 'C. Insert speculum without pulling auricle', 'D. Lift tragus forward'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 عند فحص أذن البالغ، يجب سحب صيوان الأذن للأعلى وللخلف لتقويم قناة الأذن وتسهيل إدخال منظار الأذن.',
+                        'keywords': ['otoscopic exam', 'auricle manipulation', 'ear examination', 'adult technique']
+                    },
+                    {
+                        'question': 'Whisper test evaluates:',
+                        'choices': ['A. Pupillary reflex', 'B. Hearing', 'C. Sinus tenderness', 'D. Neck movement'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 اختبار الهمس يقيّم قدرة السمع، خاصة للأصوات عالية التردد، وهو اختبار بسيط للكشف عن مشاكل السمع.',
+                        'keywords': ['whisper test', 'hearing assessment', 'auditory function', 'high-frequency sounds']
+                    },
+                    {
+                        'question': 'Weber and Rinne tests are performed when:',
+                        'choices': ['A. The patient has sinus tenderness', 'B. The patient reports hearing loss', 'C. The patient has difficulty swallowing', 'D. The Snellen chart is unavailable'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 يتم إجراء اختباري ويبر و رينه عندما يبلغ المريض عن فقدان السمع، للمساعدة في تحديد نوع مشكلة السمع (التوصيلية أو الحسية العصبية).',
+                        'keywords': ['Weber test', 'Rinne test', 'hearing loss', 'auditory evaluation']
+                    },
+                    {
+                        'question': 'To assess sinus tenderness, the nurse should:',
+                        'choices': ['A. Shine light into nostrils', 'B. Ask patient to sniff', 'C. Lightly palpate and percuss frontal & maxillary sinuses', 'D. Insert nasal speculum'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 لتقييم ألم الجيوب الأنفية، يجب على الممرض الجس الخفيف والقرع على الجيوب الجبهية والفكية للكشف عن أي ألم.',
+                        'keywords': ['sinus tenderness', 'palpation', 'percussion', 'frontal sinuses', 'maxillary sinuses']
+                    },
+                    {
+                        'question': 'Palpating over the front of each ear while patient opens and closes the mouth assesses:',
+                        'choices': ['A. Parotid gland', 'B. Temporomandibular joint (TMJ)', 'C. Sinuses', 'D. Carotid arteries'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الجس أمام الأذنين أثناء فتح وإغلاق الفم يقيّم المفصل الصدغي الفكي (TMJ) للكشف عن أي ألم أو خلل في الحركة.',
+                        'keywords': ['TMJ assessment', 'temporomandibular joint', 'mouth movement', 'joint palpation']
+                    },
+                    {
+                        'question': 'Which cranial structure is inspected when patient says "ahh"?',
+                        'choices': ['A. Uvula', 'B. Tongue', 'C. Soft palate only', 'D. Tonsils only'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 عند طلب من المريض قول "آه"، يمكن فحص اللهاة (Uvula) والحركة المتماثلة للحنجرة اللينة، وهو اختبار لوظيفة العصب البلعومي اللساني.',
+                        'keywords': ['uvula inspection', 'cranial nerve assessment', 'soft palate', 'gag reflex']
+                    },
+                    {
+                        'question': 'When assessing carotid arteries, the nurse must:',
+                        'choices': ['A. Palpate both simultaneously', 'B. Only auscultate', 'C. Palpate one side at a time', 'D. Massage the artery'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 يجب جس الشريان السباتي من جانب واحد فقط في كل مرة لتجنب خطر انقطاع تدفق الدم إلى الدماغ.',
+                        'keywords': ['carotid artery assessment', 'palpation technique', 'cerebral blood flow', 'safety precaution']
+                    },
+                    {
+                        'question': 'What finding requires auscultation over the thyroid gland?',
+                        'choices': ['A. Pain on swallowing', 'B. Enlarged thyroid', 'C. Facial symmetry', 'D. Dry mucosa'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 عند تضخم الغدة الدرقية، يجب الاستماع فوقها للكشف عن خرخرة (bruit) التي قد تشير إلى زيادة تدفق الدم.',
+                        'keywords': ['thyroid auscultation', 'enlarged thyroid', 'bruit', 'vascular assessment']
+                    },
+                    {
+                        'question': 'Asking the patient to flex, extend, and rotate the neck assesses:',
+                        'choices': ['A. Vision', 'B. Hearing', 'C. Neck range of motion', 'D. Cranial nerve V only'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 طلب المريض ثني ومد وتدوير الرقبة يقيّم مدى حركة الرقبة ويكشف عن أي ألم أو تقييد في الحركة.',
+                        'keywords': ['neck range of motion', 'flexion', 'extension', 'rotation', 'mobility assessment']
+                    }
+                ]
+            },
+            'Assessment of the Skin, Hair, and Nails Practical': {
+                'questions': [
+                    {
+                        'question': 'The first step when preparing to assess the skin, hair, and nails is to:',
+                        'choices': ['A. Wash hands', 'B. Verify physician\'s prescription', 'C. Identify the patient', 'D. Explain the procedure'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 التحقق من وصفة الطبيب هو الخطوة الأولى قبل بدء أي تقييم، لضمان أن الإجراء مطلوب ومناسب لحالة المريض.',
+                        'keywords': ['assessment preparation', 'physician prescription', 'patient safety', 'documentation']
+                    },
+                    {
+                        'question': 'Why is it important to ensure adequate lighting during a skin assessment?',
+                        'choices': ['A. To reduce patient anxiety', 'B. To better visualize color and lesions', 'C. To maintain privacy', 'D. To prevent infection'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الإضاءة الكافية ضرورية لرؤية لون الجلد والآفات بوضوح، مما يساعد في التقييم الدقيق وتحديد التغيرات الطفيفة.',
+                        'keywords': ['adequate lighting', 'skin assessment', 'color visualization', 'lesion identification']
+                    },
+                    {
+                        'question': 'Before beginning the assessment, the nurse should ask the patient to:',
+                        'choices': ['A. Wear a mask', 'B. Empty bowel and bladder', 'C. Remove IV cannula', 'D. Drink water'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 طلب المريض إفراغ الأمعاء والمثانة يضمن راحته ويتجنب الانقطاع المفاجئ أثناء الفحص.',
+                        'keywords': ['patient comfort', 'bladder emptying', 'bowel emptying', 'assessment preparation']
+                    },
+                    {
+                        'question': 'Which technique is used to assess skin temperature?',
+                        'choices': ['A. Finger pads', 'B. Fingertips', 'C. Palmar surface of hand', 'D. Dorsal surface (back) of hand'],
+                        'correct_answer': 'D',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 ظهر اليد أكثر حساسية لدرجات الحرارة، لذلك يستخدم لتقييم حرارة الجلد أثناء الفحص.',
+                        'keywords': ['skin temperature', 'dorsal hand', 'temperature assessment', 'palpation technique']
+                    },
+                    {
+                        'question': 'Pinching the skin over the forearm or clavicle helps assess:',
+                        'choices': ['A. Color', 'B. Turgor and elasticity', 'C. Perfusion', 'D. Edema'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 قرص الجلد فوق الساعد أو الترقوة يساعد في تقييم مرونة الجلد، حيث يشير العودة البطيئة إلى الجفاف.',
+                        'keywords': ['skin turgor', 'elasticity', 'dehydration assessment', 'skin pinch']
+                    },
+                    {
+                        'question': 'When skin edema is present, the skin usually appears:',
+                        'choices': ['A. Dry and flaky', 'B. Cool and pale', 'C. Stretched and shiny', 'D. Warm and moist'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 عند وجود وذمة في الجلد، يبدو الجلد مشدوداً ولامعاً بسبب تراكم السوائل في الأنسجة.',
+                        'keywords': ['skin edema', 'fluid accumulation', 'stretched skin', 'shiny appearance']
+                    },
+                    {
+                        'question': 'Capillary refill is assessed by:',
+                        'choices': ['A. Palpating the hair follicles', 'B. Pressing the nail bed and noting color return', 'C. Checking skin turgor', 'D. Inspecting the scalp'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 يتم تقييم امتلاء الشعيرات الدموية بالضغط على سرير الظفر وملاحظة سرعة عودة اللون الأحمر، وهو مؤشر على الدورة الدموية الطرفية.',
+                        'keywords': ['capillary refill', 'nail bed', 'peripheral circulation', 'color return']
+                    },
+                    {
+                        'question': 'Nail clubbing is typically associated with:',
+                        'choices': ['A. Dehydration', 'B. Chronic respiratory or cardiac disease', 'C. Liver failure', 'D. Vitamin deficiency'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تضخم أطراف الأصابع (Clubbing) يرتبط عادة بأمراض الجهاز التنفسي أو القلب والأوعية الدموية المزمنة التي تسبب نقص الأكسجين.',
+                        'keywords': ['nail clubbing', 'respiratory disease', 'cardiac disease', 'chronic hypoxia']
+                    },
+                    {
+                        'question': 'What should the nurse do if lesions are present on the skin?',
+                        'choices': ['A. Avoid touching them', 'B. Only observe them', 'C. Palpate for consistency and mobility', 'D. Apply dressing immediately'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 يجب جس الآفات الجلدية لتقييم قوامها وحركيتها، مما يساعد في تحديد طبيعتها وما إذا كانت حميدة أو خبيثة.',
+                        'keywords': ['skin lesions', 'palpation', 'consistency', 'mobility', 'lesion assessment']
+                    },
+                    {
+                        'question': 'After completing the skin, hair, and nail assessment, the nurse should:',
+                        'choices': ['A. Leave gloves on', 'B. Document findings and report abnormalities', 'C. Discard gloves and leave room immediately', 'D. Ask patient to repeat the procedure'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 بعد إكمال التقييم، يجب على الممرض توثيق النتائج والإبلاغ عن أي abnormalities للطبيب المسؤول.',
+                        'keywords': ['documentation', 'reporting abnormalities', 'nursing responsibilities', 'patient assessment']
+                    },
+                    {
+                        'question': 'When assessing skin moisture, the nurse should:',
+                        'choices': ['A. Use fingertips to palpate for dryness or diaphoresis', 'B. Use a moisture meter device', 'C. Observe only for visible sweating', 'D. Ask the patient about their hydration status'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 يتم تقييم رطوبة الجلد باستخدام أطراف الأصابع للشعور بالجفاف أو التعرق، مما يساعد في تحديد حالة الترطيب.',
+                        'keywords': ['skin moisture', 'dryness', 'diaphoresis', 'fingertip palpation']
+                    },
+                    {
+                        'question': 'To assess hair distribution, the nurse should:',
+                        'choices': ['A. Use a magnifying glass', 'B. Observe for pattern, density, and any areas of hair loss', 'C. Pull on hair strands to test strength', 'D. Ask the patient about their hair care routine'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 لتقييم توزيع الشعر، يجب ملاحظة النمط والكثافة وأي مناطق فقدان الشعر، وهي علامات مهمة للحالة الصحية.',
+                        'keywords': ['hair distribution', 'pattern', 'density', 'hair loss', 'alopecia']
+                    },
+                    {
+                        'question': 'When assessing nail beds, the nurse should check for:',
+                        'choices': ['A. Length of nails only', 'B. Color, shape, thickness, and capillary refill', 'C. Presence of nail polish', 'D. Patient\'s ability to scratch'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 يجب تقييم سرائر الأظافر من حيث اللون والشكل والسماكة وامتلاء الشعيرات الدموية، وهي مؤشرات مهمة للحالة الصحية.',
+                        'keywords': ['nail bed assessment', 'color', 'shape', 'thickness', 'capillary refill']
+                    },
+                    {
+                        'question': 'When documenting a skin lesion, the nurse should include:',
+                        'choices': ['A. Only the color', 'B. Location, size, color, shape, and any drainage', 'C. Patient\'s opinion about the lesion', 'D. When the patient first noticed it'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 يجب توثيق الآفة الجلدية بدقة من حيث الموقع والحجم واللون والشكل وأي إفرازات، مما يساعد في التشخيص والمتابعة.',
+                        'keywords': ['lesion documentation', 'location', 'size', 'color', 'shape', 'drainage']
+                    },
+                    {
+                        'question': 'To assess for skin temperature differences, the nurse should:',
+                        'choices': ['A. Compare symmetrical body parts using the dorsal surface of hands', 'B. Use a thermometer on the skin surface', 'C. Ask the patient if they feel hot or cold', 'D. Observe for color changes only'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 لتقييم اختلافات حرارة الجلد، يجب مقارنة أجزاء الجسم المتناظرة باستخدام ظهر اليدين، وهو الأكثر حساسية لدرجات الحرارة.',
+                        'keywords': ['skin temperature', 'symmetrical comparison', 'dorsal hand', 'temperature assessment']
+                    }
+                ]
+            }
+        };
+
+        // Application state
+        let currentLecture = null;
+        let currentQuestions = [];
+        let userAnswers = {};
+        let timerInterval = null;
+        let timeRemaining = 0;
+
+        // DOM elements
+        const homePage = document.getElementById('homePage');
+        const examPage = document.getElementById('examPage');
+        const resultsPage = document.getElementById('resultsPage');
+        const lectureCards = document.getElementById('lectureCards');
+        const examTitle = document.getElementById('examTitle');
+        const timer = document.getElementById('timer');
+        const progress = document.getElementById('progress');
+        const questionsContainer = document.getElementById('questionsContainer');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const scoreMessage = document.getElementById('scoreMessage');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        // Event listeners
+        document.getElementById('backToHomeBtn').addEventListener('click', showHomePage);
+        document.getElementById('finishExamBtn').addEventListener('click', finishExam);
+        document.getElementById('backToHomeFromResultsBtn').addEventListener('click', showHomePage);
+        document.getElementById('retakeExamBtn').addEventListener('click', retakeExam);
+
+        // Initialize the application
+        function init() {
+            renderLectureCards();
+            showHomePage();
+        }
+
+        // Render lecture cards on the home page
+        function renderLectureCards() {
+            lectureCards.innerHTML = '';
+            
+            for (const lecture in examData) {
+                const questions = examData[lecture].questions;
+                const card = document.createElement('div');
+                card.className = 'lecture-card';
+                card.innerHTML = `
+                    <h3>${lecture}</h3>
+                    <p>Test your knowledge on ${lecture}</p>
+                    <span class="question-count">${questions.length} Questions</span>
+                `;
+                card.addEventListener('click', () => startExam(lecture));
+                lectureCards.appendChild(card);
+            }
+        }
+
+        // Show the home page
+        function showHomePage() {
+            clearInterval(timerInterval);
+            homePage.classList.remove('hidden');
+            homePage.classList.add('fade-in');
+            examPage.classList.add('hidden');
+            resultsPage.classList.add('hidden');
+        }
+
+        // Start an exam for a specific lecture
+        function startExam(lecture) {
+            currentLecture = lecture;
+            currentQuestions = examData[lecture].questions;
+            userAnswers = {};
+            
+            // Set up the exam page
+            examTitle.textContent = lecture;
+            renderQuestions();
+            
+            // Set up the timer (1 minute per question)
+            timeRemaining = currentQuestions.length * 60; // in seconds
+            updateTimerDisplay();
+            startTimer();
+            
+            // Show the exam page
+            homePage.classList.add('hidden');
+            examPage.classList.remove('hidden');
+            examPage.classList.add('fade-in');
+            resultsPage.classList.add('hidden');
+        }
+
+        // Render all questions for the current exam
+        function renderQuestions() {
+            questionsContainer.innerHTML = '';
+            
+            currentQuestions.forEach((question, index) => {
+                const questionContainer = document.createElement('div');
+                questionContainer.className = 'question-container';
+                
+                const difficultyClass = question.difficulty.toLowerCase();
+                const difficultyEmoji = question.difficulty === 'Easy' ? '🟢' : 
+                                       question.difficulty === 'Medium' ? '🟡' : '🔴';
+                
+                questionContainer.innerHTML = `
+                    <div class="question-header">
+                        <div class="difficulty ${difficultyClass}">${difficultyEmoji} ${question.difficulty}</div>
+                    </div>
+                    <div class="question-text">${index + 1}. ${question.question}</div>
+                    <div class="choices-container">
+                        ${question.choices.map((choice, choiceIndex) => `
+                            <div class="choice">
+                                <input type="radio" id="q${index}_choice${choiceIndex}" name="question${index}" value="${choice.charAt(0).toLowerCase()}">
+                                <label for="q${index}_choice${choiceIndex}">${choice}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                questionsContainer.appendChild(questionContainer);
+            });
+        }
+
+        // Start the exam timer
+        function startTimer() {
+            clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        // Update the timer display
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            timer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Update timer color based on remaining time
+            timer.classList.remove('warning', 'danger');
+            if (timeRemaining <= 60) {
+                timer.classList.add('danger');
+            } else if (timeRemaining <= 300) {
+                timer.classList.add('warning');
+            }
+            
+            // Update progress bar
+            const totalTime = currentQuestions.length * 60;
+            const percentage = (timeRemaining / totalTime) * 100;
+            progress.style.width = `${percentage}%`;
+        }
+
+        // Finish the exam and show results
+        function finishExam() {
+            clearInterval(timerInterval);
+            
+            // Collect user answers
+            currentQuestions.forEach((question, index) => {
+                const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+                if (selectedOption) {
+                    userAnswers[index] = selectedOption.value;
+                }
+            });
+            
+            // Calculate score
+            let correctCount = 0;
+            currentQuestions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct_answer.toLowerCase()) {
+                    correctCount++;
+                }
+            });
+            
+            const percentage = Math.round((correctCount / currentQuestions.length) * 100);
+            
+            // Show results
+            showResults(correctCount, percentage);
+        }
+
+        // Show the exam results
+        function showResults(correctCount, percentage) {
+            // Update score display
+            scoreDisplay.textContent = `Your Score: ${correctCount}/${currentQuestions.length} – ${percentage}%`;
+            
+            // Update score message based on performance
+            let message = '';
+            if (percentage >= 90) {
+                message = 'Excellent work! You have mastered this topic! 🎉';
+            } else if (percentage >= 80) {
+                message = 'Great job! You have a strong understanding of this material! 👏';
+            } else if (percentage >= 70) {
+                message = 'Good effort! With a bit more practice, you\'ll excel! 👍';
+            } else if (percentage >= 60) {
+                message = 'Not bad! Review the material and try again to improve! 📚';
+            } else {
+                message = 'Keep studying! Review the explanations below to learn more! 💪';
+            }
+            scoreMessage.textContent = message;
+            
+            // Render results for each question
+            renderResults();
+            
+            // Show the results page
+            homePage.classList.add('hidden');
+            examPage.classList.add('hidden');
+            resultsPage.classList.remove('hidden');
+            resultsPage.classList.add('fade-in');
+        }
+
+        // Render detailed results for each question
+        function renderResults() {
+            resultsContainer.innerHTML = '';
+            
+            currentQuestions.forEach((question, index) => {
+                const resultQuestion = document.createElement('div');
+                resultQuestion.className = 'result-question';
+                
+                // Highlight keywords in the question
+                let questionText = `${index + 1}. ${question.question}`;
+                question.keywords.forEach(keyword => {
+                    const regex = new RegExp(`\\b${keyword}\\b`, 'gi');
+                    questionText = questionText.replace(regex, `<span class="keyword">${keyword}</span>`);
+                });
+                
+                // Determine if the answer was correct
+                const userAnswer = userAnswers[index] || '';
+                const isCorrect = userAnswer === question.correct_answer.toLowerCase();
+                
+                // Generate choices with correct/wrong styling
+                const choicesHtml = question.choices.map(choice => {
+                    const choiceLetter = choice.charAt(0).toLowerCase();
+                    const isCorrectChoice = choiceLetter === question.correct_answer.toLowerCase();
+                    const isUserChoice = choiceLetter === userAnswer;
+                    
+                    let className = 'result-choice';
+                    if (isCorrectChoice) {
+                        className += ' correct';
+                    } else if (isUserChoice && !isCorrect) {
+                        className += ' wrong';
+                    }
+                    
+                    return `<div class="${className}">${choice}</div>`;
+                }).join('');
+                
+                resultQuestion.innerHTML = `
+                    <div class="result-question-text">${questionText}</div>
+                    <div class="result-choices">${choicesHtml}</div>
+                    <div class="explanation">${question.explanation}</div>
+                `;
+                
+                resultsContainer.appendChild(resultQuestion);
+            });
+        }
+
+        // Retake the current exam
+        function retakeExam() {
+            startExam(currentLecture);
+        }
+
+        // Initialize the application when the DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
